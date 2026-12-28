@@ -1,0 +1,9 @@
+---
+interface Props { title: string; items: string[][] }
+const { title, items } = Astro.props;
+---
+<div class="pick"><h2>{title}</h2>{items.map(([k],i)=><button type="button" aria-pressed={i===0?'true':'false'} data-i={i}>{k}</button>)}
+{items.map(([,v],i)=><p hidden={i>0}>{v}</p>)}</div>
+<script>
+document.querySelectorAll<HTMLElement>('.pick').forEach(p=>{const b=p.querySelectorAll('button'),t=p.querySelectorAll('p');b.forEach((x,i)=>x.onclick=()=>{b.forEach((y,j)=>y.setAttribute('aria-pressed',String(i===j)));t.forEach((y,j)=>y.hidden=i!==j)})});
+</script>

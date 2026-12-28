@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import {marked} from 'marked';
+import raw from '../content/about.md?raw';
+const parts = raw.replace(/\*\*([^*\n]+?)\s*\n\*\*/g,'## $1\n').split(/^## /m).filter(Boolean).map(s=>{const [t='',...r]=s.split('\n');return {t:t.trim(),b:r.join('\n').trim()}});
+const at=(t:string)=>parts.findIndex(p=>p.t===t);
+const md=(s:string)=>marked.parse(s) as string;
+const person=(p:{t:string;b:string})=>{const [role='',...r]=p.b.split('\n');const bio=r.join('\n');const link=bio.match(/https:\/\/www\.linkedin\.com\/[^>)\s]+/)?.[0];
+  return {name:p.t,role,link,bio:bio.replace(/\s*\((LinkedIn - )?<?https[^)]*\)\.?/g,''),img:p.t.toLowerCase().replace(/^ing\. |, ca$/g,'').replace(/[^a-z]+/g,'-').replace(/-$/,'')}};
+const groups=[['governance','Board of Trustees',parts.slice(at('Board of Trustees')+1,at('LEADERSHIP'))],['leadership','Executive Team',parts.slice(at('Executive Team')+1,at('OUR VALUES'))]] as const;
+---
+<Base title="About us" description="Who we are, our story, trustees, leadership and values.">
+<section id="who-we-are"><h1>About us</h1><Fragment set:html={md(parts[at('WHO WE ARE')]!.b)}/></section>
+<section id="our-mission-vision" class="duo">{['Mission','Vision'].map(t=><div><h2>{t}</h2><p>{parts[at(t)]!.b}</p></div>)}</section>
+<section id="our-story"><h2>Our story</h2>{parts.slice(at('OUR STORY')+1,at('GOVERNANCE')).map(p=><details class="card"><summary>{p.t}</summary><Fragment set:html={md(p.b)}/></details>)}</section>
+{groups.map(([id,title,list])=><section id={id}><h2>{title}</h2><div class="people">{list.map(person).map(x=><div>
+<button type="button" class="person" onclick="this.nextElementSibling.showModal()"><img src={`/images/team/${x.img}.jpg`} alt="" onerror="this.style.visibility='hidden'"/><strong>{x.name}</strong><span>{x.role}</span></button>
+<dialog onclick="if(event.target===this)this.close()"><form method="dialog"><button>Close</button></form><h3>{x.name}</h3><p>{x.role}</p><Fragment set:html={md(x.bio)}/>{x.link&&<a href={x.link}>LinkedIn profile</a>}</dialog></div>)}</div></section>)}
+<section id="our-values"><h2>Our values</h2><div class="people">{parts.slice(at('OUR VALUES')+1).map(p=><div class="card"><h3>{p.t}</h3><p>{p.b}</p></div>)}</div></section>
+</Base>

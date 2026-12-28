@@ -1,0 +1,36 @@
+---
+import flags from '../content/flags.json';
+import theory from '../content/theory.json';
+import home from '../content/home.json';
+import Pick from '../components/Pick.astro';
+import Base from '../layouts/Base.astro';
+const sdg='No poverty,Zero hunger,Good health,Quality education,Gender equality,Clean water,Clean energy,Decent work,Industry and innovation,Reduced inequalities,Sustainable cities,Responsible consumption,Climate action,Life below water,Life on land,Peace and justice,Partnerships'.split(',');
+const au='Living standards,Education and skills,Health,Transformed economies,Modern agriculture,Blue economy,Climate resilience,United Africa,Financial institutions,Infrastructure,Democracy and rights,Capable institutions,Peace and security,Stable Africa,Cultural renaissance,Gender equality,Youth and children,Global partner,Financing development,Africa owns its development'.split(',');
+const ways = home.ways;
+const stats = home.stats;
+---
+<Base title="Home" description="A Pan-African green skills and livelihoods hub based in Accra, Ghana.">
+<section class="goalsband"><h2>Global goals</h2><div class="roll sdg" aria-label="UN Sustainable Development Goals"><ul>{[...sdg,...sdg].map((x,i)=><li aria-hidden={i>=sdg.length?'true':undefined}><img src={`/images/goals/sdg-${i%sdg.length+1}.png`} alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.dataset.n}))" data-n={i%sdg.length+1}/>{x}</li>)}</ul></div><div class="roll au" aria-label="Africa Agenda 2063 goals"><ul>{[...au,...au].map((x,i)=><li aria-hidden={i>=au.length?'true':undefined}><img src={`/images/goals/au-${i%au.length+1}.png`} alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.dataset.n}))" data-n={i%au.length+1}/>{x}</li>)}</ul></div></section>
+<section class="hero"><div><h1>{home.headline}</h1><p>{home.intro}</p><p><a class="btn" href="/programmes/">See our programmes</a></p></div>
+<div class="art"><svg viewBox="0 0 420 230" aria-hidden="true"><path fill="#468f42" d="M253 0 414 36V89L252 60Z"/><path fill="#1896c5" d="M134 58 414 104V150L134 131Z"/><path fill="#468f42" d="M0 148 414 165V203L0 221Z"/></svg><img src="/images/hero.jpg" alt="" onerror="this.remove()"/></div></section>
+<section class="ways" aria-live="off">{ways.map(([h,p])=><div><h2>{h}</h2><p>{p}</p></div>)}</section>
+<section class="mandate"><h2>A Pan-African Green Skills and Livelihoods Hub: our mandate</h2><p>Leaps and Heights Foundation believes Africa’s green transition must unlock meaningful economic opportunities for its young people.</p></section>
+<section class="theory"><h2>Our theory of change</h2><ol class="flow">{theory.steps.map(x=><li>{x}</li>)}</ol></section>
+<section><Pick title="How we drive change" items={['Sustainability and Climate Advocacy','Green Skills Capacity Development','Green Careers, Jobs and Entrepreneurship','Climate Citizenship and Diplomacy','Green Creatives Lab','Research, Knowledge and Thought Leadership','Agenda 2063 Dialogues'].map(x=>[x,x+' is one of the seven ways we drive change.'])}/><a href="/what-we-do/">Learn more about what we do</a></section>
+<section class="impact"><h2>Our impact in numbers</h2><dl>{stats.map(([n,l])=><div><dt>{n}</dt><dd>{l}</dd></div>)}</dl><ul class="flags" aria-label="African flags">{flags.codes.map(c=><li><img src={`/flags/${c}.svg`} alt={new Intl.DisplayNames(['en'],{type:'region'}).of(c.toUpperCase())} title={new Intl.DisplayNames(['en'],{type:'region'}).of(c.toUpperCase())}/></li>)}</ul></section>
+<section class="consult"><h2>Make sustainability your strategic advantage while supporting a mission</h2><p>We help businesses and organisations turn ESG commitments into practical strategies, stronger performance and measurable impact, through advisory, research and capacity development. Engage us while supporting the work we do: double value.</p><a href="/consulting/">Learn more about consulting</a></section>
+<section class="work"><h2>Our work in action</h2><ul class="flow"><li>Green Skills Optimisation Programme</li><li>Sustainability Citizens Africa</li><li>The Green Creative Lab</li></ul><a href="/programmes/">Learn more about programmes</a></section>
+<section><h2>Our latest blog</h2><p>Check out our latest impact stories. Stories are coming soon.</p></section>
+<section><h2>Knowledge partners</h2><div class="partners">{[['sna','Sustainability News Africa'],['uesd','University of Environment and Sustainable Development, Ghana'],['lhs','Leaps and Heights Services Limited, UK']].map(([f,n])=><div><img src={`/images/partners/${f}.png`} alt="" onerror="this.remove()"/>{n}</div>)}</div><a href="/get-involved/">Learn more about partnering</a></section>
+<section><h2>Looking for us?</h2><p>Sustainability House, Accra North, Ghana. Call +233 20 387 7415 or +233 54 572 2224, or email <a href="mailto:info@leapsandheightsfoundation.com">info@leapsandheightsfoundation.com</a>.</p></section>
+<section class="founder"><img src="/images/team/dr-enoch-opare-mintah.jpg" alt="Dr Enoch Opare Mintah" onerror="this.alt='Founder photo'"/><div><h2>A founder’s vision</h2><blockquote>{home.quote}</blockquote><p>Dr Enoch Opare Mintah, Founder. <a href="/about/">Read our story</a></p></div></section>
+</Base>
+<style>
+.goals{display:flex;overflow-x:auto;gap:.4rem;padding:0 0 .5rem;font:600 .8rem Montserrat,sans-serif}.goals li{flex:0 0 8rem;list-style-position:inside;border-top:6px solid var(--leaf);background:var(--mist);padding:.5rem}.au li{border-color:var(--blue)}
+.founder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:3rem;align-items:center}.founder>img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--mist);box-shadow:-18px 18px 0 var(--blue)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:2rem;align-items:center;min-height:70vh}svg{width:100%}
+.btn{display:inline-block;background:var(--green);color:#fff;padding:.8rem 1.4rem;border-radius:3px}
+.ways{background:var(--deep);color:#fff;display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:2rem}.ways h2{color:#fff;margin-top:1rem}
+dl{display:flex;flex-wrap:wrap;gap:2rem 4rem}dt{font:800 2.8rem Montserrat,sans-serif;color:var(--link)}dd{margin:0;max-width:14rem}
+blockquote{margin:0;font-size:1.6rem;max-width:48rem;border-left:6px solid var(--leaf);padding-left:1.5rem}
+</style>

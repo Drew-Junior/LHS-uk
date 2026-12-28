@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Pick from '../components/Pick.astro';
+import type { MarkdownInstance } from 'astro';
+export function getStaticPaths() {
+  const files = import.meta.glob<MarkdownInstance<Record<string, never>>>('../content/*.md', { eager: true });
+  return Object.entries(files).filter(([p])=>!p.endsWith('about.md')).map(([path, md]) => ({ params: { page: path.split('/').pop()!.replace('.md','') }, props: { md } }));
+}
+interface Props { md: MarkdownInstance<Record<string, never>> }
+const { Content } = Astro.props.md;
+const name = Astro.params.page!.replaceAll('-', ' ').replace(/^./, c => c.toUpperCase());
+---
+<Base title={name} description={`${name} at Leaps and Heights Foundation, a Pan-African sustainability nonprofit in Ghana.`}>
+<article><h1>{name}</h1><Content/>
+{Astro.params.page==='what-we-do'&&<Pick title="The LHF change pathway" items={[['Knowledge','Understand: research, sustainability education and awareness. Portfolios: Research and Thought Leadership; Advocacy.'],['Skills','Develop: green skills, professional development and capacity building. Portfolio: Green Skills and Capacity Development.'],['Leadership','Influence: climate citizenship, advocacy, diplomacy and creative engagement. Portfolios: Climate Citizenship; Advocacy; Green Creatives.'],['Opportunity','Advance: green careers, mentorship, decent work and enterprise. Portfolio: Youth Empowerment, Careers and Entrepreneurship.'],['Impact','A skilled, empowered and engaged generation contributing to an inclusive, prosperous and climate-resilient Africa. All portfolios.']]}/>}
+{Astro.params.page==='programmes'&&<Pick title="Programme ecosystem" items={[['Build awareness','Sustainability Citizens Africa, Greening Schools Africa, Green Creatives Hub'],['Develop skills','Green Skills Optimisation Programme'],['Nurture leadership','African Green Leadership Initiative, Africa Green Futures Fellowship, Agenda 2063 Dialogues'],['Connect to livelihoods','Green Careers Programme']]}/>}
+{Astro.params.page==='consulting'&&<><h2 id="process">Our process</h2><ol class="flow">{['Understand','Assess','Develop','Strengthen','Review'].map(x=><li>{x}</li>)}</ol></>}
+</article></Base>

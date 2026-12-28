@@ -1,0 +1,33 @@
+{
+  "location": "Sustainability House, Accra North, Ghana",
+  "phones": [
+    "+233 20 387 7415",
+    "+233 54 572 2224"
+  ],
+  "email": "info@leapsandheightsfoundation.com",
+  "linkedin": "https://www.linkedin.com/company/leaps-and-heights-foundation/",
+  "instagram": "https://www.instagram.com/leapsandheightsfoundation/",
+  "explore": [
+    {
+      "name": "Study Sustainability Hub",
+      "url": "https://www.studysustainabilityhub.com/"
+    },
+    {
+      "name": "SSCLAfrica",
+      "url": "https://www.ssclafrica.com/"
+    },
+    {
+      "name": "YouMentorMe",
+      "url": "https://www.youmentorme.com/"
+    },
+    {
+      "name": "Sustainability News Africa",
+      "url": "https://www.sustainabilitynewsafrica.com/"
+    },
+    {
+      "name": "Leaps & Heights Foundation",
+      "url": "https://www.leapsandheightsfoundation.com/"
+    }
+  ],
+  "copyright": "© 2026 Leaps and Heights Foundation"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "lhf",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build && node scripts/offline.mjs",
+    "cms": "node scripts/cms.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.3",
+    "gsap": "^3.15.1",
+    "marked": "^18.4.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}
