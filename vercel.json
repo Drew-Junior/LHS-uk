@@ -2,6 +2,7 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [{ "source": "/admin", "destination": "https://pagescms.org", "permanent": false }],
   "headers": [
     {
       "source": "/(.*)",
