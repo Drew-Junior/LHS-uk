@@ -1,0 +1,18 @@
+media:
+  input: public/images
+  output: /images
+  extensions: [png, jpg]
+  rename: false
+content:
+  - { name: home, label: Home, type: file, path: src/content/home.json }
+  - { name: about, label: About, type: file, path: src/content/about.md }
+  - { name: what-we-do, label: What We Do, type: file, path: src/content/what-we-do.md }
+  - { name: programmes, label: Programmes, type: file, path: src/content/programmes.md }
+  - { name: consulting, label: Consulting, type: file, path: src/content/consulting.md }
+  - { name: fund, label: Youth Fund, type: file, path: src/content/fund.md }
+  - { name: get-involved, label: Get Involved, type: file, path: src/content/get-involved.md }
+  - { name: donate, label: Donate, type: file, path: src/content/donate.md }
+  - { name: theory, label: Theory of Change, type: file, path: src/content/theory.json }
+  - { name: flags, label: Flags, type: file, path: src/content/flags.json }
+  - { name: brand, label: Navigation Name, type: file, path: src/content/brand.json }
+  - { name: site, label: Footer, type: file, path: src/content/site.json }
