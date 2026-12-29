@@ -36,6 +36,9 @@ art?.querySelectorAll('h2').forEach(h=>{
  d.id=id; d.className='card';
  s.append(text); h.before(d); d.append(s,...body); h.remove();
 });
+for(const [id,f] of [['study-sustainability-hub','study-sustainability-hub'],['sustainability-skills-and-careers-launchpad-africa-ssclafrica','sscla'],['youmentorme','youmentorme']]){
+ const el=document.getElementById(id!);if(!el||!location.pathname.includes('what-we-do'))continue;
+ const im=Object.assign(new Image(),{src:`/images/platforms/${f}.png`,alt:'',className:'plogo'});im.onerror=()=>im.remove();(el.querySelector('summary')??el).prepend(im)}
 const open=()=>{const el=document.getElementById(location.hash.slice(1));if(el instanceof HTMLDetailsElement){el.open=true;el.scrollIntoView()}};
 addEventListener('hashchange',open);open();
 if(matchMedia('(hover:hover) and (min-width:40rem)').matches)document.querySelectorAll<HTMLDetailsElement>('nav details').forEach(d=>{d.onpointerenter=()=>d.open=true;d.onpointerleave=()=>d.open=false});
@@ -145,4 +148,5 @@ main a:not(.btn),footer a,nav div a{border-radius:.3rem;transition:background-co
 main a:not(.btn):hover,main a:not(.btn):focus-visible,nav div a:hover,nav div a:focus-visible{background-color:#1896c526;box-shadow:0 0 0 .35rem #1896c526}
 footer a:hover,footer a:focus-visible{color:#8fd9f2;background-color:#ffffff24;box-shadow:0 0 0 .35rem #ffffff24}
 .btn:hover,.give:hover{filter:brightness(1.2)}
+.shot{display:block;width:100%;max-height:28rem;object-fit:cover;border-radius:5rem 1.5rem;margin-bottom:2rem}.plogo{display:block;height:3rem;margin-bottom:.6rem}
 </style>

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 const {GITHUB_TOKEN:T,GITHUB_REPO:R,SESSION_SECRET:S,ADMIN_USERS:U}=process.env;
 const TEXT=/^src\/content\/(home\.json|theory\.json|flags\.json|brand\.json|site\.json|(about|what-we-do|programmes|consulting|fund|get-involved|donate)\.md)$/;
-const IMG=/^public\/images\/(hero\.jpg|partners\/(sna|uesd|lhs)\.png|team\/[a-z]+(-[a-z]+)*\.jpg|goals\/(sdg|au)-\d{1,2}\.png)$/;
+const IMG=/^public\/images\/(hero\.jpg|partners\/(sna|uesd|lhs)\.png|team\/[a-z]+(-[a-z]+)*\.jpg|goals\/(sdg|au)-\d{1,2}\.png|about\/(who-we-are|our-story)\.jpg|platforms\/(study-sustainability-hub|sscla|youmentorme)\.png)$/;
 const fails=new Map();
 const users=()=>new Map([...(U||'').matchAll(/([^\s:;"']+@[^\s:;"']+):([0-9a-f]{32}):([0-9a-f]{64})/gi)].map(m=>[m[1].toLowerCase(),{s:m[2],h:m[3]}]));
 const sign=v=>crypto.createHmac('sha256',S).update(v).digest('base64url');
@@ -13,7 +13,6 @@ export default async function handler(req,res){
   res.setHeader('cache-control','no-store');
   const out=(c,m)=>res.status(c).json(m);
   if(!T||!R||!U||!S||S.length<32)return out(500,{error:'Admin is not set up yet'});
-  if(!users().size)return out(500,{error:'ADMIN_USERS is not in the right format'});
   if(req.method!=='POST'||req.headers.origin!==`https://${req.headers.host}`||!req.headers['content-type']?.startsWith('application/json'))return out(403,{error:'Not allowed'});
   const {action,email='',password='',path='',content=''}=req.body||{};
   if(action==='login'){
