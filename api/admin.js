@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 const {GITHUB_TOKEN:T,GITHUB_REPO:R,SESSION_SECRET:S,ADMIN_USERS:U}=process.env;
-const TEXT=/^src\/content\/(home\.json|theory\.json|flags\.json|brand\.json|site\.json|(about|what-we-do|programmes|consulting|fund|get-involved|donate)\.md)$/;
-const IMG=/^public\/images\/(hero\.jpg|partners\/(sna|uesd|lhs)\.png|team\/[a-z]+(-[a-z]+)*\.jpg|goals\/(sdg|au)-\d{1,2}\.png|about\/(who-we-are|our-story)\.jpg|platforms\/(study-sustainability-hub|sscla|youmentorme)\.png)$/;
+const TEXT=/^src\/content\/(home\.json|theory\.json|flags\.json|brand\.json|site\.json|sections\.json|widgets\.json|(about|what-we-do|programmes|consulting|fund|get-involved|donate)\.md)$/;
+const IMG=/^public\/images\/(hero\.jpg|partners\/[a-z0-9-]+\.png|team\/[a-z]+(-[a-z]+)*\.jpg|goals\/(sdg|au)-\d{1,2}\.png|about\/(who-we-are|our-story)\.jpg|platforms\/(study-sustainability-hub|sscla|youmentorme)\.png)$/;
 const fails=new Map();
-const users=()=>new Map([...(U||'').matchAll(/([^\s:;"']+@[^\s:;"']+):([0-9a-f]{32}):([0-9a-f]{64})/gi)].map(m=>[m[1].toLowerCase(),{s:m[2],h:m[3]}]));
+const users=()=>new Map([...(U||'').matchAll(/([^\s:;"']+@[^\s:;"']+):([0-9a-f]{32}):([0-9a-f]{64})(?::(admin|editor|viewer))?/gi)].map(m=>[m[1].toLowerCase(),{s:m[2],h:m[3],r:(m[4]||'admin').toLowerCase()}]));
 const sign=v=>crypto.createHmac('sha256',S).update(v).digest('base64url');
 const same=(a,b)=>a.length===b.length&&crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const who=req=>{const [p,m]=((req.headers.cookie||'').match(/(?:^|; )s=([^;]+)/)?.[1]||'').split('.');
@@ -14,7 +14,7 @@ export default async function handler(req,res){
   const out=(c,m)=>res.status(c).json(m);
   if(!T||!R||!U||!S||S.length<32)return out(500,{error:'Admin is not set up yet'});
   if(req.method!=='POST'||req.headers.origin!==`https://${req.headers.host}`||!req.headers['content-type']?.startsWith('application/json'))return out(403,{error:'Not allowed'});
-  const {action,email='',password='',path='',content=''}=req.body||{};
+  const {action,email='',password='',path='',content='',sha='',ref=''}=req.body||{};
   if(action==='login'){
     const e=String(email).toLowerCase(),key=`${req.headers['x-forwarded-for']}|${e}`,f=fails.get(key);
     if(f&&f.n>=5&&f.t>Date.now())return out(429,{error:'Too many tries. Wait 15 minutes.'});
@@ -25,15 +25,27 @@ export default async function handler(req,res){
   }
   if(action==='logout'){res.setHeader('set-cookie','s=; Path=/api; Max-Age=0');return out(200,{ok:true})}
   const me=who(req);if(!me)return out(401,{error:'Please sign in'});
-  const text=TEXT.test(path);if(!text&&!IMG.test(path))return out(400,{error:'That file cannot be edited'});
-  const cur=await gh(`${path}?ref=main`),file=cur.ok?await cur.json():null;
+  const role=users().get(me).r,api=p=>fetch(`https://api.github.com/repos/${R}/${p}`,{headers:{authorization:`Bearer ${T}`,accept:'application/vnd.github+json'}});
+  if(action==='me')return out(200,{email:me,role});
+  const text=TEXT.test(path),known=text||IMG.test(path);
+  if(action==='images'){const r=await api('git/trees/main?recursive=1');if(!r.ok)return out(502,{error:'GitHub refused'});
+    return out(200,{files:(await r.json()).tree.filter(x=>IMG.test(x.path)).map(x=>({path:x.path,size:x.size}))})}
+  if(action==='log'){if(path&&!known)return out(400,{error:'Unknown file'});const r=await api(`commits?sha=main&per_page=20${path?'&path='+path:''}`);if(!r.ok)return out(502,{error:'GitHub refused'});
+    return out(200,{log:(await r.json()).map(c=>({sha:c.sha,message:c.commit.message,date:c.commit.author.date,by:c.commit.author.name}))})}
+  if(!known)return out(400,{error:'That file cannot be edited'});
+  const old=/^[0-9a-f]{40}$/.test(ref)?ref:'main';
+  const cur=await gh(`${path}?ref=${action==='read'?old:'main'}`),file=cur.ok?await cur.json():null;
   if(!cur.ok&&cur.status!==404)return out(502,{error:'GitHub refused. Check the token and repository name.'});
-  if(action==='read')return out(200,{content:file?Buffer.from(file.content,'base64').toString():''});
-  if(action!=='save')return out(400,{error:'Unknown action'});
+  if(action==='read')return out(200,{content:file?Buffer.from(file.content,'base64').toString():'',sha:file?.sha||''});
+  if(action!=='save'&&action!=='delete')return out(400,{error:'Unknown action'});
+  if(role==='viewer'||(role==='editor'&&/(site|brand)\.json$/.test(path)))return out(403,{error:'Your role cannot change this'});
+  if(text&&file&&sha!==file.sha)return out(409,{error:'Someone else changed this file. Reopen it before saving.'});
+  if(action==='delete'){if(text||!file)return out(400,{error:'Nothing to remove'});
+    const d=await gh(path,{method:'DELETE',body:JSON.stringify({message:`Admin ${me}: remove ${path}`,sha:file.sha,branch:'main'})});return d.ok?out(200,{ok:true}):out(502,{error:'GitHub did not accept the change'})}
   const data=Buffer.from(content,text?'utf8':'base64');
   if(!data.length||data.length>3e6)return out(400,{error:'File is empty or over 3 MB'});
-  if(path.endsWith('.json')){try{JSON.parse(content)}catch{return out(400,{error:'Not saved: check quotes and commas'})}}
+  if(path.endsWith('.json')){try{JSON.parse(content)}catch{return out(400,{error:'Not saved: invalid data'})}}
   if(!text&&data.subarray(0,2).toString('hex')!==(path.endsWith('png')?'8950':'ffd8'))return out(400,{error:'Wrong image type'});
   const put=await gh(path,{method:'PUT',body:JSON.stringify({message:`Admin ${me}: update ${path}`,content:data.toString('base64'),sha:file?.sha,branch:'main'})});
-  return put.ok?out(200,{ok:true}):out(502,{error:'GitHub did not accept the change'});
+  return put.ok?out(200,{ok:true,sha:(await put.json()).content.sha}):out(502,{error:'GitHub did not accept the change'});
 }

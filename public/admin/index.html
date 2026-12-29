@@ -1,17 +1,51 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LHF Admin</title><link rel="icon" href="/favicon.svg">
-<style>body{font:16px system-ui;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#0c1410}input,select,textarea,button{font:inherit;padding:.7rem;margin:.4rem 0;border:1px solid #9bb59b;border-radius:.8rem;box-sizing:border-box;width:100%}textarea{height:22rem}button{background:#2f6b2c;color:#fff;cursor:pointer}[hidden]{display:none}details{margin:.6rem 0;padding:.6rem 1rem;background:#eef6ee;border-radius:1rem}summary{font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.8rem;margin-top:.8rem}figure{margin:0;background:#fff;border-radius:.8rem;padding:.6rem}figure img{display:block;width:100%;height:7rem;object-fit:contain}figcaption{font-size:.85rem}</style>
-<h1>Website admin</h1><p id="m" role="status"></p>
-<form id="login"><label>Email<input id="e" type="email" autocomplete="username" required></label><label>Password<input id="p" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
-<div id="app" hidden><h2>Text</h2><select id="f" aria-label="Page"></select><textarea id="t" aria-label="Content"></textarea><button id="s">Save</button>
-<h2>Images</h2><p>Any picture works. It is resized and converted for you.</p><div id="g"></div><button id="o">Sign out</button></div>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:15px/1.5 Montserrat,system-ui;background:linear-gradient(160deg,#eef6ee,#e3f3f8);color:#0c1410;min-height:100vh}
+input,textarea,select,button{font:inherit;width:100%;padding:.65rem .9rem;border:1px solid #b9cfb9;border-radius:.8rem;margin:.25rem 0;background:#fff}textarea{min-height:6rem}#t{min-height:26rem}button{width:auto;background:#2f6b2c;color:#fff;border:0;cursor:pointer;border-radius:2rem;padding:.6rem 1.3rem}button:hover{filter:brightness(1.2)}button:disabled{opacity:.5}:focus-visible{outline:3px solid #1896c5}
+#login{max-width:24rem;margin:15vh auto;padding:2rem;background:#fff;border-radius:3rem .8rem}#app{display:grid;grid-template-columns:15rem 1fr;min-height:100vh}#app.shut{grid-template-columns:1fr}#app.shut nav{display:none}
+nav{background:linear-gradient(#12351f,#0e4a5e);color:#fff;padding:1.5rem 1rem;border-radius:0 3rem 0 0}nav button{display:block;width:100%;text-align:left;background:none;margin:.2rem 0}nav button[aria-current=page]{background:#ffffff2b}
+main{padding:1.5rem;min-width:0}header{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}header h1{margin:0;flex:1;font-size:1.5rem}#m{min-height:1.5rem;color:#0b6286;font-weight:800}
+section,fieldset{background:#fff;border:0;border-radius:2rem .6rem;padding:1.2rem;margin:0 0 1rem}fieldset{background:#f4f9f4;min-width:0}legend{font-weight:800;text-transform:capitalize}label{display:block;text-transform:capitalize}li{margin:.5rem 0;overflow-wrap:anywhere}
+details{margin:.6rem 0;padding:.6rem 1rem;background:#eef6ee;border-radius:1rem}summary{font-weight:800;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.8rem;margin-top:.8rem}figure{margin:0;background:#fff;border-radius:1.2rem .4rem;padding:.6rem}figure img{display:block;width:100%;height:7rem;object-fit:contain}
+@media(min-width:45.01rem){nav{position:sticky;top:0;height:100vh;overflow:auto}}@media(max-width:45rem){#app{grid-template-columns:1fr}nav{border-radius:0 0 2rem 2rem}}</style>
+<form id="login"><h1>LHF Admin</h1><label>Email<input id="e" type="email" autocomplete="username" required></label><label>Password<input id="p" type="password" autocomplete="current-password" required></label><button>Sign in</button><p id="lm" role="alert"></p></form>
+<div id="app" hidden><nav id="nav" aria-label="Admin"><strong>Leaps &amp; Heights</strong></nav>
+<main><header><button id="menu" type="button">Menu</button><h1 id="title"></h1><span id="who"></span><a href="/" target="_blank" rel="noopener">View site</a><button id="o">Sign out</button></header><p id="m" role="status"></p>
+<section id="over"></section>
+<section id="edit" hidden><label>Choose what to edit<select id="f"></select></label><div id="form"></div><textarea id="t" aria-label="Page text"></textarea><button id="s">Save and publish</button><details id="hist"><summary>Earlier versions</summary><ul id="h"></ul></details></section>
+<section id="media" hidden><input id="q" type="search" placeholder="Search images by name" aria-label="Search images"><p id="count"></p><div id="g"></div></section>
+<section id="act" hidden><ul id="a"></ul></section></main></div>
 <script>
-const call=async b=>{const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const d=await r.json().catch(()=>({error:'Server error'}));if(!r.ok){m.textContent=d.error;scrollTo(0,0);if(r.status===401&&b.action!=='login'){app.hidden=true;login.hidden=false}throw 0}return d};
-const ok=x=>{m.textContent=x;scrollTo(0,0)},saved='Saved. The live site updates in a few minutes.';
-['home.json','about.md','what-we-do.md','programmes.md','consulting.md','fund.md','get-involved.md','donate.md','theory.json','flags.json','brand.json','site.json'].forEach(x=>f.add(new Option(x,'src/content/'+x)));
-const load=async()=>{t.value='';t.value=(await call({action:'read',path:f.value})).content};f.onchange=load;
-login.onsubmit=async ev=>{ev.preventDefault();await call({action:'login',email:e.value,password:p.value});p.value='';login.hidden=true;app.hidden=false;ok('Signed in');load()};
-s.onclick=async()=>{await call({action:'save',path:f.value,content:t.value});ok(saved)};
-o.onclick=async()=>{await call({action:'logout'});location.reload()};
+const $=id=>document.getElementById(id),el=(t,x='')=>Object.assign(document.createElement(t),{textContent:x});
+const call=async b=>{const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const d=await r.json().catch(()=>({error:'Server error'}));if(!r.ok){$('m').textContent=$('lm').textContent=d.error;if(r.status===401&&b.action!=='login'){$('app').hidden=true;$('login').hidden=false}throw 0}return d};
+const P=(...n)=>n.map(x=>[`src/content/${x}`,x.replace(/\.\w+$/,'').replace(/-/g,' ')]);
+const views={Overview:['over'],'Website pages':['edit',P('about.md','what-we-do.md','programmes.md','consulting.md','fund.md','get-involved.md','donate.md','widgets.json')],Homepage:['edit',P('home.json','sections.json','theory.json','flags.json')],'Contact and settings':['edit',P('site.json','brand.json')],'Media library':['media'],'Activity log':['act']};
+let dirty=false,sha='',data=null,view='Overview';
+const leave=()=>!dirty||confirm('Discard unsaved changes?');
+const field=(v,set,name)=>{if(typeof v==='string'){const l=el('label',name),i=el(v.length>60?'textarea':'input');i.value=v;i.oninput=()=>{set(i.value);dirty=true};l.append(i);return l}
+ const box=el('fieldset');box.append(el('legend',name));const list=Array.isArray(v),blank=list&&JSON.stringify(v[0]??'',(k,x)=>typeof x==='string'?'':x);
+ const draw=()=>{box.querySelectorAll(':scope>:not(legend)').forEach(x=>x.remove());Object.keys(v).forEach(k=>{box.append(field(v[k],n=>v[k]=n,list?`Item ${+k+1}`:k));
+   if(list&&!name.startsWith('Item ')){const x=el('button','Remove item '+(+k+1));x.type='button';x.onclick=()=>{if(confirm('Remove this item?')){v.splice(+k,1);dirty=true;draw()}};box.append(x)}});
+  if(list&&!name.startsWith('Item ')){const add=el('button','Add item');add.type='button';add.onclick=()=>{v.push(JSON.parse(blank));dirty=true;draw()};box.append(add)}};draw();return box};
+const show=(content)=>{const json=$('f').value.endsWith('.json');$('t').hidden=json;$('form').replaceChildren();data=null;
+ if(json){data=JSON.parse(content);for(const k in data)$('form').append(field(data[k],n=>data[k]=n,k))}else $('t').value=content};
+const rows=(ul,log,act)=>{ul.replaceChildren(...log.map(c=>{const li=el('li',`${new Date(c.date).toLocaleString()}: ${c.message} (${c.by}) `);if(act){const b=el('button','Load this version');b.onclick=()=>act(c);li.append(b)}return li}));if(!log.length)ul.append(el('li','Nothing yet'))};
+const load=async()=>{const path=$('f').value;$('s').disabled=true;$('form').replaceChildren();$('t').value='';$('hist').open=false;const d=await call({action:'read',path});sha=d.sha;show(d.content);dirty=false;$('s').disabled=false;
+ rows($('h'),(await call({action:'log',path})).log,async c=>{if(!leave())return;show((await call({action:'read',path,ref:c.sha})).content);dirty=true;$('m').textContent='Earlier version loaded. Save to publish it.'})};
+const go=async name=>{if(!leave())return;dirty=false;view=name;const [id,files]=views[name];$('title').textContent=name;$('m').textContent='';
+ for(const x of ['over','edit','media','act'])$(x).hidden=x!==id;for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-current',b.textContent===name?'page':'false');
+ if(id==='edit'){$('f').replaceChildren(...files.map(([v,l])=>new Option(l,v)));await load()}
+ if(id==='act')rows($('a'),(await call({action:'log'})).log);
+ if(id==='over'){const [i,l]=await Promise.all([call({action:'images'}),call({action:'log'})]);const ul=el('ul');rows(ul,l.log.slice(0,5));$('over').replaceChildren(el('h2','7 content pages and a homepage'),el('h2',`${i.files.length} pictures uploaded`),el('h3','Recent changes'),ul)}
+ if(id==='media'){await fill();const {files}=await call({action:'images'});$('count').textContent=files.length+' uploaded, '+Math.round(files.reduce((n,x)=>n+x.size,0)/1024)+' KB in total'}};
+for(const n in views){const b=el('button',n);b.onclick=()=>{go(n);if(innerWidth<720)$('app').classList.add('shut')};$('nav').append(b)}
+$('menu').onclick=()=>$('app').classList.toggle('shut');
+let cur='';$('f').onfocus=()=>cur=$('f').value;$('f').onchange=()=>{if(!leave()){$('f').value=cur;return}dirty=false;cur=$('f').value;load()};
+$('t').oninput=()=>dirty=true;onbeforeunload=e=>{if(dirty)e.preventDefault()};
+$('s').onclick=async()=>{$('s').disabled=true;try{const d=await call({action:'save',path:$('f').value,sha,content:data?JSON.stringify(data,null,2):$('t').value});sha=d.sha;dirty=false;$('m').textContent='Saved. The live site updates in a few minutes.'}finally{$('s').disabled=false}};
+const enter=async()=>{const u=await call({action:'me'});$('who').textContent=`${u.email} (${u.role})`;$('login').hidden=true;$('app').hidden=false;if(innerWidth<720)$('app').classList.add('shut');go('Overview')};
+$('login').onsubmit=async v=>{v.preventDefault();$('lm').textContent='';await call({action:'login',email:$('e').value,password:$('p').value});$('p').value='';enter()};
+$('o').onclick=async()=>{if(!leave())return;dirty=false;await call({action:'logout'});location.reload()};
 const team='Dr Enoch Opare Mintah,Evelyn Dugbakuo Sappor,Reagan Ayim-Osei,Rosemond Akuffo,Ramatu Mustapha,Tendaiishe Chitima,Alfred Eli K. Dei,Nadya Ogwonyo,Benjamin-David Adjimah,Erica B. Tengan,Foster Anane,Andrew Akuayi,Ibrahim Lukman Adotey Sabali'.split(',').map(x=>[`team/${x.toLowerCase().replace(/[^a-z]+/g,'-')}.jpg`,x]);
 const sdg='No poverty,Zero hunger,Good health,Quality education,Gender equality,Clean water,Clean energy,Decent work,Industry and innovation,Reduced inequalities,Sustainable cities,Responsible consumption,Climate action,Life below water,Life on land,Peace and justice,Partnerships'.split(',');
 const au='Living standards,Education and skills,Health,Transformed economies,Modern agriculture,Blue economy,Climate resilience,United Africa,Financial institutions,Infrastructure,Democracy and rights,Capable institutions,Peace and security,Stable Africa,Cultural renaissance,Gender equality,Youth and children,Global partner,Financing development,Africa owns its development'.split(',');
@@ -19,8 +53,19 @@ const goals=(k,list)=>list.map((x,n)=>[`goals/${k}-${n+1}.png`,`${n+1}. ${x}`]);
 const groups=[['Home background',[['hero.jpg','Picture in the home banner']]],['Founder’s vision',[team[0]]],['About us pictures',[['about/who-we-are.jpg','Who we are'],['about/our-story.jpg','Our story']]],['Trustees and leadership',team.slice(1)],['Knowledge partner logos',[['partners/sna.png','Sustainability News Africa'],['partners/uesd.png','University of Environment and Sustainable Development'],['partners/lhs.png','Leaps and Heights Services']]],['Platform logos',[['platforms/study-sustainability-hub.png','Study Sustainability Hub'],['platforms/sscla.png','SSCLAfrica'],['platforms/youmentorme.png','YouMentorMe']]],['Global goals: UN icons',goals('sdg',sdg)],['Global goals: Agenda 2063 icons',goals('au',au)]];
 const shrink=async(file,path)=>{const b=await createImageBitmap(file),png=path.endsWith('.png'),max=path.startsWith('goals/')?400:png?600:1600,k=Math.min(1,max/Math.max(b.width,b.height));
  const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(b,0,0,c.width,c.height);return c.toDataURL(png?'image/png':'image/jpeg',.85)};
-for(const [title,list] of groups){const d=document.createElement('details'),h=document.createElement('summary'),grid=document.createElement('div');h.textContent=title;grid.className='grid';d.append(h,grid);g.append(d);
+const build=()=>{$('g').replaceChildren();for(const [title,list] of groups){const d=document.createElement('details'),h=document.createElement('summary'),grid=document.createElement('div');h.textContent=title;grid.className='grid';d.append(h,grid);$('g').append(d);
  for(const [path,label] of list){const fig=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption'),inp=document.createElement('input');cap.textContent=label;img.alt='No image yet';img.loading='lazy';img.src='/images/'+path;inp.type='file';inp.accept='image/*';inp.setAttribute('aria-label','Upload '+label);
-  inp.onchange=async()=>{if(!inp.files[0])return;cap.textContent=label+': uploading...';try{const url=await shrink(inp.files[0],path);await call({action:'save',path:'public/images/'+path,content:url.split(',')[1]});img.src=url;cap.textContent=label+': saved'}catch{cap.textContent=label+': not saved. '+m.textContent}inp.value=''};
-  fig.append(img,cap,inp);grid.append(fig)}}
+  const ok=document.createElement('button');ok.textContent='Save picture';ok.hidden=true;let url='';
+  const pick=async file=>{if(!file)return;try{url=await shrink(file,path);img.src=url;ok.hidden=false;cap.textContent=label+': preview, not saved yet'}catch{cap.textContent=label+': that file is not a picture'}};
+  inp.onchange=()=>pick(inp.files[0]);fig.ondragover=e=>e.preventDefault();fig.ondrop=e=>{e.preventDefault();pick(e.dataTransfer.files[0])};
+  ok.onclick=async()=>{ok.disabled=true;cap.textContent=label+': uploading...';try{await call({action:'save',path:'public/images/'+path,content:url.split(',')[1]});ok.hidden=true;cap.textContent=label+': saved'}catch{cap.textContent=label+': not saved'}ok.disabled=false};
+  fig.append(img,cap,inp,ok);grid.append(fig);
+  const rm=el('button','Remove');rm.type='button';rm.onclick=async()=>{if(!confirm('Remove the picture for '+label+'?'))return;try{await call({action:'delete',path:'public/images/'+path});img.src='data:,';cap.textContent=label+': removed'}catch{cap.textContent=label+': not removed'}};fig.append(rm)}}};
+const fill=async()=>{const about=(await call({action:'read',path:'src/content/about.md'})).content,sec=JSON.parse((await call({action:'read',path:'src/content/sections.json'})).content);
+ const names=[],parts=about.replace(/\*\*([^*\n]+?)\s*\n\*\*/g,'## $1\n').split(/^## /m).map(x=>x.split('\n')[0].trim());let on=false;
+ for(const t of parts){if(t==='Board of Trustees'||t==='Executive Team'){on=true;continue}if(t==='LEADERSHIP'||t==='OUR VALUES')on=false;if(on&&t)names.push(t)}
+ groups[3][1]=names.map(x=>[`team/${x.toLowerCase().replace(/^ing\. |, ca$/g,'').replace(/[^a-z]+/g,'-').replace(/-$/,'')}.jpg`,x]);
+ groups[4][1]=sec.partners.filter(x=>/^[a-z0-9-]+$/.test(x.logo)).map(x=>[`partners/${x.logo}.png`,x.name]);build()}
+$('q').oninput=()=>{const w=$('q').value.toLowerCase();for(const d of $('g').children){let n=0;for(const f of d.querySelectorAll('figure')){f.hidden=!(d.firstChild.textContent+f.textContent).toLowerCase().includes(w);if(!f.hidden)n++}d.hidden=!n;d.open=!!w&&n>0}};
+enter().catch(()=>{$('lm').textContent=''});
 </script></html>

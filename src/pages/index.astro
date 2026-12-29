@@ -1,4 +1,6 @@
 ---
+import sec from '../content/sections.json';
+import site from '../content/site.json';
 import flags from '../content/flags.json';
 import theory from '../content/theory.json';
 import home from '../content/home.json';
@@ -14,15 +16,15 @@ const stats = home.stats;
 <section class="hero"><div><h1>{home.headline}</h1><p>{home.intro}</p><p><a class="btn" href="/programmes/">See our programmes</a></p></div>
 <div class="art"><svg viewBox="0 0 420 230" aria-hidden="true"><path fill="#468f42" d="M253 0 414 36V89L252 60Z"/><path fill="#1896c5" d="M134 58 414 104V150L134 131Z"/><path fill="#468f42" d="M0 148 414 165V203L0 221Z"/></svg><img src="/images/hero.jpg" alt="" onerror="this.remove()"/></div></section>
 <section class="ways" aria-live="off">{ways.map(([h,p])=><div><h2>{h}</h2><p>{p}</p></div>)}</section>
-<section class="mandate"><h2>A Pan-African Green Skills and Livelihoods Hub: our mandate</h2><p>Leaps and Heights Foundation believes Africa’s green transition must unlock meaningful economic opportunities for its young people.</p></section>
+<section class="mandate"><h2>A Pan-African Green Skills and Livelihoods Hub: our mandate</h2><p>{sec.mandate}</p></section>
 <section class="theory"><h2>Our theory of change</h2><ol class="flow">{theory.steps.map(x=><li>{x}</li>)}</ol></section>
-<section><Pick title="How we drive change" items={['Sustainability and Climate Advocacy','Green Skills Capacity Development','Green Careers, Jobs and Entrepreneurship','Climate Citizenship and Diplomacy','Green Creatives Lab','Research, Knowledge and Thought Leadership','Agenda 2063 Dialogues'].map(x=>[x,x+' is one of the seven ways we drive change.'])}/><a href="/what-we-do/">Learn more about what we do</a></section>
+<section><Pick title="How we drive change" items={sec.drive.map(x=>[x,x+' is one of the seven ways we drive change.'])}/><a href="/what-we-do/">Learn more about what we do</a></section>
 <section class="impact"><h2>Our impact in numbers</h2><dl>{stats.map(([n,l])=><div><dt>{n}</dt><dd>{l}</dd></div>)}</dl><ul class="flags" aria-label="African flags">{flags.codes.map(c=><li><img src={`/flags/${c}.svg`} alt={new Intl.DisplayNames(['en'],{type:'region'}).of(c.toUpperCase())} title={new Intl.DisplayNames(['en'],{type:'region'}).of(c.toUpperCase())}/></li>)}</ul></section>
-<section class="consult"><h2>Make sustainability your strategic advantage while supporting a mission</h2><p>We help businesses and organisations turn ESG commitments into practical strategies, stronger performance and measurable impact, through advisory, research and capacity development. Engage us while supporting the work we do: double value.</p><a href="/consulting/">Learn more about consulting</a></section>
-<section class="work"><h2>Our work in action</h2><ul class="flow"><li>Green Skills Optimisation Programme</li><li>Sustainability Citizens Africa</li><li>The Green Creative Lab</li></ul><a href="/programmes/">Learn more about programmes</a></section>
+<section class="consult"><h2>{sec.consultingTitle}</h2><p>{sec.consulting}</p><a href="/consulting/">Learn more about consulting</a></section>
+<section class="work"><h2>Our work in action</h2><ul class="flow">{sec.work.map(x=><li>{x}</li>)}</ul><a href="/programmes/">Learn more about programmes</a></section>
 <section><h2>Our latest blog</h2><p>Check out our latest impact stories. Stories are coming soon.</p></section>
-<section><h2>Knowledge partners</h2><div class="partners">{[['sna','Sustainability News Africa'],['uesd','University of Environment and Sustainable Development, Ghana'],['lhs','Leaps and Heights Services Limited, UK']].map(([f,n])=><div><img src={`/images/partners/${f}.png`} alt="" onerror="this.remove()"/>{n}</div>)}</div><a href="/get-involved/">Learn more about partnering</a></section>
-<section><h2>Looking for us?</h2><p>Sustainability House, Accra North, Ghana. Call +233 20 387 7415 or +233 54 572 2224, or email <a href="mailto:info@leapsandheightsfoundation.com">info@leapsandheightsfoundation.com</a>.</p></section>
+<section><h2>Knowledge partners</h2><div class="partners">{sec.partners.map(({logo:f,name:n})=><div><img src={`/images/partners/${f}.png`} alt="" onerror="this.remove()"/>{n}</div>)}</div><a href="/get-involved/">Learn more about partnering</a></section>
+<section><h2>Looking for us?</h2><p>{site.location}. Call {site.phones.join(' or ')}, or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p></section>
 <section class="founder"><img src="/images/team/dr-enoch-opare-mintah.jpg" alt="Dr Enoch Opare Mintah" onerror="this.alt='Founder photo'"/><div><h2>A founder’s vision</h2><blockquote>{home.quote}</blockquote><p>Dr Enoch Opare Mintah, Founder. <a href="/about/">Read our story</a></p></div></section>
 </Base>
 <style>
