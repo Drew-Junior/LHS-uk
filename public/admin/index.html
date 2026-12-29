@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LHF Admin</title><link rel="icon" href="/favicon.svg">
+<style>body{font:16px system-ui;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#0c1410}input,select,textarea,button{font:inherit;padding:.7rem;margin:.4rem 0;border:1px solid #9bb59b;border-radius:.8rem;box-sizing:border-box;width:100%}textarea{height:22rem}button{background:#2f6b2c;color:#fff;cursor:pointer}[hidden]{display:none}</style>
+<h1>Website admin</h1><p id="m" role="status"></p>
+<form id="login"><label>Email<input id="e" type="email" autocomplete="username" required></label><label>Password<input id="p" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<div id="app" hidden><h2>Text</h2><select id="f" aria-label="Page"></select><textarea id="t" aria-label="Content"></textarea><button id="s">Save</button>
+<h2>Images</h2><label>Which image<select id="i"></select></label><label id="nl" hidden>Person's file name, e.g. rosemond-akuffo<input id="n"></label><input id="u" type="file" accept="image/png,image/jpeg" aria-label="Image file"><button id="up">Upload</button><button id="o">Sign out</button></div>
+<script>
+const call=async b=>{const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const d=await r.json().catch(()=>({error:'Server error'}));if(!r.ok){m.textContent=d.error;scrollTo(0,0);if(r.status===401&&b.action!=='login'){app.hidden=true;login.hidden=false}throw 0}return d};
+const ok=x=>{m.textContent=x;scrollTo(0,0)},saved='Saved. The live site updates in a few minutes.';
+['home.json','about.md','what-we-do.md','programmes.md','consulting.md','fund.md','get-involved.md','donate.md','theory.json','flags.json','brand.json','site.json'].forEach(x=>f.add(new Option(x,'src/content/'+x)));
+const seq=(k,c)=>Array.from({length:c},(_,n)=>`goals/${k}-${n+1}.png`);
+['hero.jpg','team/','partners/sna.png','partners/uesd.png','partners/lhs.png',...seq('sdg',17),...seq('au',20)].forEach(x=>i.add(new Option(x==='team/'?'Team or founder photo (.jpg)':x,x)));
+i.onchange=()=>nl.hidden=i.value!=='team/';
+const load=async()=>{t.value='';t.value=(await call({action:'read',path:f.value})).content};f.onchange=load;
+login.onsubmit=async ev=>{ev.preventDefault();await call({action:'login',email:e.value,password:p.value});p.value='';login.hidden=true;app.hidden=false;ok('Signed in');load()};
+s.onclick=async()=>{await call({action:'save',path:f.value,content:t.value});ok(saved)};
+up.onclick=()=>{const file=u.files[0];if(!file)return ok('Choose an image first');if(file.size>3e6)return ok('Image must be under 3 MB');
+const r=new FileReader();r.onload=async()=>{await call({action:'save',path:'public/images/'+(i.value==='team/'?`team/${n.value.trim()}.jpg`:i.value),content:r.result.split(',')[1]});ok(saved)};r.readAsDataURL(file)};
+o.onclick=async()=>{await call({action:'logout'});location.reload()};
+</script></html>
