@@ -36,7 +36,7 @@ export default async function handler(req,res){
   const old=/^[0-9a-f]{40}$/.test(ref)?ref:'main';
   const cur=await gh(`${path}?ref=${action==='read'?old:'main'}`),file=cur.ok?await cur.json():null;
   if(!cur.ok&&cur.status!==404)return out(502,{error:'GitHub refused. Check the token and repository name.'});
-  if(action==='read')return out(200,{content:file?Buffer.from(file.content,'base64').toString():'',sha:file?.sha||''});
+  if(action==='read')return out(200,{content:!file?'':text?Buffer.from(file.content,'base64').toString():(file.content||'').replace(/\s/g,''),sha:file?.sha||''});
   if(action!=='save'&&action!=='delete')return out(400,{error:'Unknown action'});
   if(role==='viewer'||(role==='editor'&&/(site|brand)\.json$/.test(path)))return out(403,{error:'Your role cannot change this'});
   if(text&&file&&sha!==file.sha)return out(409,{error:'Someone else changed this file. Reopen it before saving.'});
@@ -46,6 +46,10 @@ export default async function handler(req,res){
   if(!data.length||data.length>3e6)return out(400,{error:'File is empty or over 3 MB'});
   if(path.endsWith('.json')){try{JSON.parse(content)}catch{return out(400,{error:'Not saved: invalid data'})}}
   if(!text&&data.subarray(0,2).toString('hex')!==(path.endsWith('png')?'8950':'ffd8'))return out(400,{error:'Wrong image type'});
-  const put=await gh(path,{method:'PUT',body:JSON.stringify({message:`Admin ${me}: update ${path}`,content:data.toString('base64'),sha:file?.sha,branch:'main'})});
-  return put.ok?out(200,{ok:true,sha:(await put.json()).content.sha}):out(502,{error:'GitHub did not accept the change'});
+  const write=id=>gh(path,{method:'PUT',body:JSON.stringify({message:`Admin ${me}: update ${path}`,content:data.toString('base64'),sha:id,branch:'main'})});
+  let put=await write(file?.sha);
+  if(put.status===409&&!text){const again=await gh(`${path}?ref=main`);put=await write(again.ok?(await again.json()).sha:undefined)}
+  if(put.ok)return out(200,{ok:true,sha:(await put.json()).content.sha});
+  const why=(await put.json().catch(()=>({}))).message||'';
+  return out(502,{error:`GitHub refused (${put.status} ${why}). ${[401,403,404].includes(put.status)?'Check that GITHUB_TOKEN has Contents: Read and write on this repository.':''}`});
 }
