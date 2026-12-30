@@ -28,7 +28,7 @@ const field=(v,set,name)=>{if(typeof v==='string'){const l=el('label',name),i=el
    if(list&&!name.startsWith('Item ')){const x=el('button','Remove item '+(+k+1));x.type='button';x.onclick=()=>{if(confirm('Remove this item?')){v.splice(+k,1);dirty=true;draw()}};box.append(x)}});
   if(list&&!name.startsWith('Item ')){const add=el('button','Add item');add.type='button';add.onclick=()=>{v.push(JSON.parse(blank));dirty=true;draw()};box.append(add)}};draw();return box};
 const show=(content)=>{const json=$('f').value.endsWith('.json');$('t').hidden=json;$('form').replaceChildren();data=null;
- if(json){data=JSON.parse(content);for(const k in data)$('form').append(field(data[k],n=>data[k]=n,k))}else $('t').value=content};
+ if(json){data=JSON.parse(content);if(data.partners)data.partners=data.partners.map(x=>({logo:x.logo,name:x.name,url:x.url||''}));for(const k in data)$('form').append(field(data[k],n=>data[k]=n,k))}else $('t').value=content};
 const rows=(ul,log,act)=>{ul.replaceChildren(...log.map(c=>{const li=el('li',`${new Date(c.date).toLocaleString()}: ${c.message} (${c.by}) `);if(act){const b=el('button','Load this version');b.onclick=()=>act(c);li.append(b)}return li}));if(!log.length)ul.append(el('li','Nothing yet'))};
 const load=async()=>{const path=$('f').value;$('s').disabled=true;$('form').replaceChildren();$('t').value='';$('hist').open=false;const d=await call({action:'read',path});sha=d.sha;show(d.content);dirty=false;$('s').disabled=false;
  rows($('h'),(await call({action:'log',path})).log,async c=>{if(!leave())return;show((await call({action:'read',path,ref:c.sha})).content);dirty=true;$('m').textContent='Earlier version loaded. Save to publish it.'})};

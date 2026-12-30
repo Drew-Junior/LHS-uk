@@ -10,6 +10,7 @@ const sdg='No poverty,Zero hunger,Good health,Quality education,Gender equality,
 const au='Living standards,Education and skills,Health,Transformed economies,Modern agriculture,Blue economy,Climate resilience,United Africa,Financial institutions,Infrastructure,Democracy and rights,Capable institutions,Peace and security,Stable Africa,Cultural renaissance,Gender equality,Youth and children,Global partner,Financing development,Africa owns its development'.split(',');
 const ways = home.ways;
 const stats = home.stats;
+const links: Record<string,string> = {sna:'https://www.sustainabilitynewsafrica.com/',uesd:'https://www.uesd.edu.gh/',lhs:'https://www.leapsandheightsfoundation.com/',ssh:'https://www.studysustainabilityhub.com/',sscla:'https://www.ssclafrica.com/'};
 ---
 <Base title="Home" description="A Pan-African green skills and livelihoods hub based in Accra, Ghana.">
 <section class="goalsband"><h2>Global goals</h2><div class="roll sdg" aria-label="UN Sustainable Development Goals"><ul>{[...sdg,...sdg].map((x,i)=><li aria-hidden={i>=sdg.length?'true':undefined}><img src={`/images/goals/sdg-${i%sdg.length+1}.png`} alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.dataset.n}))" data-n={i%sdg.length+1}/>{x}</li>)}</ul></div><div class="roll au" aria-label="Africa Agenda 2063 goals"><ul>{[...au,...au].map((x,i)=><li aria-hidden={i>=au.length?'true':undefined}><img src={`/images/goals/au-${i%au.length+1}.png`} alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.dataset.n}))" data-n={i%au.length+1}/>{x}</li>)}</ul></div></section>
@@ -23,7 +24,7 @@ const stats = home.stats;
 <section class="consult"><h2>{sec.consultingTitle}</h2><p>{sec.consulting}</p><a href="/consulting/">Learn more about consulting</a></section>
 <section class="work"><h2>Our work in action</h2><ul class="flow">{sec.work.map(x=><li>{x}</li>)}</ul><a href="/programmes/">Learn more about programmes</a></section>
 <section><h2>Our latest blog</h2><p>Check out our latest impact stories. Stories are coming soon.</p></section>
-<section><h2>Knowledge partners</h2><div class="partners">{sec.partners.map(({logo:f,name:n})=><div><img src={`/images/partners/${f}.png`} alt="" onerror="this.remove()"/>{n}</div>)}</div><a href="/get-involved/">Learn more about partnering</a></section>
+<section><h2>Knowledge partners</h2><div class="partners">{sec.partners.map(p=>{const href=(p as {url?:string}).url||links[p.logo],ok=href?.startsWith('https://'),Tag=ok?'a':'div';return <Tag href={ok?href:undefined} target={ok?'_blank':undefined} rel={ok?'noopener noreferrer':undefined}><img src={`/images/partners/${p.logo}.png`} alt="" onerror="this.remove()"/><span>{p.name}{ok&&<span aria-hidden="true"> ↗</span>}</span></Tag>})}</div><a href="/get-involved/">Learn more about partnering</a></section>
 <section><h2>Looking for us?</h2><p>{site.location}. Call {site.phones.join(' or ')}, or email <a href={`mailto:${site.email}`}>{site.email}</a>.</p></section>
 <section class="founder"><img src="/images/team/dr-enoch-opare-mintah.jpg" alt="Dr Enoch Opare Mintah" onerror="this.alt='Founder photo'"/><div><h2>A founder’s vision</h2><blockquote>{home.quote}</blockquote><p>Dr Enoch Opare Mintah, Founder. <a href="/about/">Read our story</a></p></div></section>
 </Base>
